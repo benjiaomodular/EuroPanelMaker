@@ -6,23 +6,14 @@ on:
 
 jobs:
   visual:
-    # Pinned so that the OpenSCAD, Mesa and ImageMagick versions, and thereby
-    # the rendered images, stay the same. The reference images in
-    # tests/expected/ are rendered in this environment.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install OpenSCAD, ImageMagick and Xvfb
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            'openscad=2021.01-*' imagemagick xvfb xauth
-          openscad --version
-          compare -version | head -1
-
+      # Runs in the container defined in tests/Dockerfile, the same
+      # environment that the reference images in tests/expected/ come from.
       - name: Check test renders
-        run: xvfb-run -a python3 tests/run_tests.py --check --geometry
+        run: tests/run_in_docker.sh --check --geometry
 
       - name: Upload renders and difference images
         if: failure()
