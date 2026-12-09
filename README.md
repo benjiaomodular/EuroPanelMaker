@@ -148,12 +148,57 @@ Some helpful tips for contributing to the EuroPanelMaker library.
 TODO: Add guidelines.
 
 ### Visual Tests
-A script is available to verify that features of the library are functional. Running `./tests.sh` will generate a set of example panels which will be displayed for visual inspection (tested only on Linux).
+The panels in `tests/*.scad` exercise the features of the library. The script `tests/run_tests.py` renders them to `tests/output/` and works on Linux, Windows and macOS. It needs Python 3, [OpenSCAD](https://openscad.org/) and [ImageMagick](https://imagemagick.org/) (version 6 or 7).
 
-A similar image will be displayed:
+To look at the renders, run:
+
+```
+python3 tests/run_tests.py --show
+```
+
+(`./tests.sh` does the same.) A collage like this one opens in your default image viewer:
 
 ![docs/example-out.png](docs/example-out.png)
 
 Look out for misaligned or suspicious renderings. Individual SCAD files are available under `tests/` for further investigation.
 
-NOTE: This will probably be a temporary solution until a more automate testing process is available.
+To compare the renders with the reference images in `tests/expected/`, run:
+
+```
+python3 tests/run_tests.py --check
+```
+
+A test fails if OpenSCAD reports an error or a warning, or if its image differs from the reference. For each image that differs, a difference image `tests/output/<name>-diff.png` shows the changed pixels in red. GitHub Actions runs this check on every push and pull request, and uploads the renders and difference images when it fails.
+
+#### Getting the same results as GitHub Actions
+The reference images are rendered in a fixed environment: Ubuntu 24.04 with OpenSCAD 2021.01, defined in `tests/Dockerfile`. On other machines, other OpenSCAD versions and graphics drivers give small differences. Most are within the tolerance, but a few tests (currently `test-pots-back` and `test-rectangles-*`) have overlapping surfaces whose rendering depends on the graphics driver, and they can fail. `--geometry` is not affected by this.
+
+To get exactly the same results as GitHub Actions, run the script in that environment with [Docker](https://www.docker.com/):
+
+```
+tests/run_in_docker.sh --check
+```
+
+It takes the same options as `run_tests.py`. The first run builds the Docker image, which takes a minute or two.
+
+#### Updating the reference images
+If a change to the library is supposed to change the renders, update the reference images:
+
+1. Render new reference images in the reference environment. Don't use `run_tests.py --update` directly, as images from your own machine would make the check fail on GitHub Actions.
+
+   ```
+   tests/run_in_docker.sh --update --geometry
+   ```
+
+   To update only some tests, add their names, e.g. `tests/run_in_docker.sh --update --geometry test-pots`.
+2. Check the changes, e.g. with `git diff --stat tests/expected/` and by opening the changed images. Only the tests you expected to change should have changed.
+3. Commit the changed files in `tests/expected/` together with the library change.
+
+Without Docker, you can instead take the renders from GitHub Actions: when the check fails, the `test-output` artifact of the run contains the new renders and `.json` files. Copy the ones for the changed tests to `tests/expected/`.
+
+Other options:
+- `python3 tests/run_tests.py --check jack` only runs the tests whose name contains `jack`.
+- `--geometry` also exports each panel to a mesh and checks its volume, centroid and bounding box against `tests/expected/<name>.json`. This is slower, but does not depend on fonts or graphics drivers. It covers only the printable panel, not the transparent components in the previews. GitHub Actions runs it too.
+- `--openscad PATH`, or the `OPENSCAD` environment variable, selects the OpenSCAD binary.
+- On Linux without a display (e.g. over SSH), run the script under `xvfb-run -a`.
+- `--help` lists all options.
