@@ -8,6 +8,6 @@
 set -e
 cd "$(dirname "$0")/.."
 docker build --tag europanelmaker-tests - < tests/Dockerfile
-exec docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
+exec docker run --rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp \
     --volume "$PWD:/work" --workdir /work europanelmaker-tests \
     xvfb-run -a python3 tests/run_tests.py "$@"
