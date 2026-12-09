@@ -170,7 +170,31 @@ python3 tests/run_tests.py --check
 
 A test fails if OpenSCAD reports an error or a warning, or if its image differs from the reference. For each image that differs, a difference image `tests/output/<name>-diff.png` shows the changed pixels in red. GitHub Actions runs this check on every push and pull request, and uploads the renders and difference images when it fails.
 
-The reference images are rendered in the same environment as on GitHub Actions (Ubuntu 24.04, OpenSCAD 2021.01). Other OpenSCAD versions or graphics drivers can give small differences; `--fuzz` and `--max-pixels` adjust the tolerance. If a change to the library is supposed to change the renders, update the reference images with `--update`, check the new images and commit them.
+#### Getting the same results as GitHub Actions
+The reference images are rendered in a fixed environment: Ubuntu 24.04 with OpenSCAD 2021.01, defined in `tests/Dockerfile`. On other machines, other OpenSCAD versions and graphics drivers give small differences. Most are within the tolerance, but a few tests (currently `test-pots-back` and `test-rectangles-*`) have overlapping surfaces whose rendering depends on the graphics driver, and they can fail. `--geometry` is not affected by this.
+
+To get exactly the same results as GitHub Actions, run the script in that environment with [Docker](https://www.docker.com/):
+
+```
+tests/run_in_docker.sh --check
+```
+
+It takes the same options as `run_tests.py`. The first run builds the Docker image, which takes a minute or two.
+
+#### Updating the reference images
+If a change to the library is supposed to change the renders, update the reference images:
+
+1. Render new reference images in the reference environment. Don't use `run_tests.py --update` directly, as images from your own machine would make the check fail on GitHub Actions.
+
+   ```
+   tests/run_in_docker.sh --update --geometry
+   ```
+
+   To update only some tests, add their names, e.g. `tests/run_in_docker.sh --update --geometry test-pots`.
+2. Check the changes, e.g. with `git diff --stat tests/expected/` and by opening the changed images. Only the tests you expected to change should have changed.
+3. Commit the changed files in `tests/expected/` together with the library change.
+
+Without Docker, you can instead take the renders from GitHub Actions: when the check fails, the `test-output` artifact of the run contains the new renders and `.json` files. Copy the ones for the changed tests to `tests/expected/`.
 
 Other options:
 - `python3 tests/run_tests.py --check jack` only runs the tests whose name contains `jack`.
