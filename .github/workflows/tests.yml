@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      # Runs in the container defined in tests/Dockerfile, the same
+      # environment that the reference images in tests/expected/ come from.
+      - name: Check test renders
+        run: tests/run_in_docker.sh --check --geometry
+
+      - name: Upload renders and difference images
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-output
+          path: tests/output/
