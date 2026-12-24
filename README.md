@@ -1,6 +1,7 @@
 # EuroPanelMaker
 
 ![GitHub Releases](https://img.shields.io/github/release/benjiaomodular/EuroPanelMaker?sort=date)
+[![Tests](https://img.shields.io/github/actions/workflow/status/benjiaomodular/EuroPanelMaker/tests.yml?branch=main&label=tests)](https://github.com/benjiaomodular/EuroPanelMaker/actions/workflows/tests.yml)
 
 Eurorack panel generator for OpenSCAD by [@benjiaomodular](https://www.instagram.com/benjiaomodular/).
 
