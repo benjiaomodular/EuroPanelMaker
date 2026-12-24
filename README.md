@@ -1,6 +1,7 @@
 # EuroPanelMaker
 
 ![GitHub Releases](https://img.shields.io/github/release/benjiaomodular/EuroPanelMaker?sort=date)
+[![Tests](https://img.shields.io/github/actions/workflow/status/benjiaomodular/EuroPanelMaker/tests.yml?branch=main&label=tests)](https://github.com/benjiaomodular/EuroPanelMaker/actions/workflows/tests.yml)
 
 Eurorack panel generator for OpenSCAD by [@benjiaomodular](https://www.instagram.com/benjiaomodular/).
 
@@ -168,7 +169,7 @@ To compare the renders with the reference images in `tests/expected/`, run:
 python3 tests/run_tests.py --check
 ```
 
-A test fails if OpenSCAD reports an error or a warning, or if its image differs from the reference. For each image that differs, a difference image `tests/output/<name>-diff.png` shows the changed pixels in red. GitHub Actions runs this check on every push and pull request, and uploads the renders and difference images when it fails.
+A test fails if OpenSCAD reports an error or a warning, or if its image differs from the reference. For each image that differs, a difference image `tests/output/<name>-diff.png` shows the changed pixels in red. GitHub Actions runs this check on pull requests to `main` and again after they are merged, and uploads the renders and difference images when it fails.
 
 #### Getting the same results as GitHub Actions
 The reference images are rendered in a fixed environment: Ubuntu 24.04 with OpenSCAD 2021.01, defined in `tests/Dockerfile`. On other machines, other OpenSCAD versions and graphics drivers give small differences. Most are within the tolerance, but a few tests (currently `test-pots-back` and `test-rectangles-*`) have overlapping surfaces whose rendering depends on the graphics driver, and they can fail. `--geometry` is not affected by this.
