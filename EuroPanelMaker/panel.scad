@@ -398,10 +398,13 @@ module generate_spacers(params = [3, 100, 3], xpos){
 module generate_rectangular_holes(params = [3, 100, 25, 20, 30, 30], xpos) {
     translate([xpos, params[1], 0 ])
     union() {
-        #cube([params[2], params[3], panel_thickness*2], center=true);
+        // Both cubes reach 1 mm past the panel surfaces. This doesn't change
+        // the cut, but avoids coplanar faces, which flicker in the preview.
+        translate([0, 0, 0.5])
+        #cube([params[2], params[3], panel_thickness*2 + 1], center=true);
         
-        translate([0, 0, -panel_thickness])
-        #cube([params[4], params[5], panel_thickness], center=true);   
+        translate([0, 0, -panel_thickness - 0.5])
+        #cube([params[4], params[5], panel_thickness + 1], center=true);   
     }
 }
 
